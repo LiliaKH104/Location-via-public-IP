@@ -40,7 +40,6 @@ void findLocation(string ip) {
     string url = "http://ip-api.com/json/" + ip +
         "?fields=status,message,query,country,countryCode,region,regionName,city,lat,lon,timezone,isp,org";
 
-
     string response = makeRequest(url);
 
     if (response.empty()) {
@@ -51,29 +50,24 @@ void findLocation(string ip) {
     try {
         json data = json::parse(response);
 
-        if (data.contains("error") && !data["error"].is_null()) {
-    cout << "\nAPI Error!\n";
-
-    if (data.contains("reason")) {
-        cout << "Reason: " << data["reason"] << endl;
-    }
-
-    if (data.contains("message")) {
-        cout << "Message: " << data["message"] << endl;
-    }
-
-    return;
-}
+        if (data.value("status", string("fail")) != "success") {
+            cout << "API Error: "
+                 << data.value("message", "Unknown error") << endl;
+            return;
+        }
 
         cout << "\n========== IP LOCATION ==========\n";
 
-        cout << "IP Address: " << data.value("ip", "Unknown") << endl;
-        cout << "Country: " << data.value("country_name", "Unknown") << endl;
-        cout << "Region: " << data.value("region", "Unknown") << endl;
+        cout << "IP Address: " << data.value("query", "Unknown") << endl;
+        cout << "Country: " << data.value("country", "Unknown") << endl;
+        cout << "Country Code: " << data.value("countryCode", "Unknown") << endl;
+        cout << "Region: " << data.value("regionName", "Unknown") << endl;
+        cout << "Region Code: " << data.value("region", "Unknown") << endl;
         cout << "City: " << data.value("city", "Unknown") << endl;
-        cout << "ISP: " << data.value("org", "Unknown") << endl;
-        cout << "Latitude: " << data.value("latitude", 0.0) << endl;
-        cout << "Longitude: " << data.value("longitude", 0.0) << endl;
+        cout << "ISP: " << data.value("isp", "Unknown") << endl;
+        cout << "Organization: " << data.value("org", "Unknown") << endl;
+        cout << "Latitude: " << data.value("lat", 0.0) << endl;
+        cout << "Longitude: " << data.value("lon", 0.0) << endl;
         cout << "Timezone: " << data.value("timezone", "Unknown") << endl;
 
         cout << "=================================\n";
